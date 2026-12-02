@@ -1,0 +1,12 @@
+# muscriptor-gui 后端配置
+server:
+  addr: ":8000"
+
+inference:
+  # 推理服务地址（docker 内为 http://inference:8222）
+  url: "http://127.0.0.1:8222"
+  timeout: 3600s
+
+job:
+  # 任务结果（MIDI）落盘目录
+  dir: "./data"

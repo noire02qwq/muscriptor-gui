@@ -1,0 +1,13 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "muscriptor-gui",
+  "outputfilename": "MuScriptor-GUI",
+  "frontend:install": "echo skip",
+  "frontend:build": "echo skip",
+  "frontend:dev:watcher": "npm --prefix ../web run dev",
+  "frontend:dev:serverUrl": "http://localhost:5173",
+  "author": {
+    "name": "muscriptor-gui",
+    "email": "local@local"
+  }
+}

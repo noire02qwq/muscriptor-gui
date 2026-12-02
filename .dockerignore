@@ -1,0 +1,8 @@
+# 推理镜像以仓库根为构建上下文（需要 inference/ 与 _wheels/），
+# 排除无关大目录，避免每次打包 5GB+ 权重发给 daemon。
+data
+desktop
+web
+backend
+*.log
+*.md

@@ -1,0 +1,11 @@
+# GPU 覆盖：有 NVIDIA GPU + NVIDIA Container Toolkit 时使用
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+services:
+  inference:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

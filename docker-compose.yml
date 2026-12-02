@@ -1,0 +1,60 @@
+# muscriptor-gui：前端 / 后端 / 推理 三容器
+#
+# 启动前：
+#   1. 复制 .env.example 为 .env，填入 HF_TOKEN（模型 gated，需先在 HF 页面接受许可）
+#   2. docker compose up -d  （旧版 docker 用 docker-compose up -d）
+#
+# GPU：推理容器默认装 CUDA 版 PyTorch，有 NVIDIA GPU + Container Toolkit 即自动使用；
+#      无 GPU 时自动退回 CPU（large 模型会很慢，建议 .env 里 MUSCRIPTOR_MODEL=small）。
+#      构建 CPU-only 镜像（更小）：
+#        docker build --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu ./inference
+
+services:
+  frontend:
+    build: ./web
+    container_name: muscriptor-frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: muscriptor-backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      INFERENCE_URL: ${INFERENCE_URL:-http://inference:8222}
+      BACKEND_PORT: "8000"
+      DATA_DIR: /data
+    volumes:
+      - backend-data:/data
+    depends_on:
+      - inference
+    restart: unless-stopped
+
+  inference:
+    build: ./inference
+    container_name: muscriptor-inference
+    ports:
+      - "${INFERENCE_PORT:-8222}:8222"
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_HOME: /data/hf
+      # huggingface.co 直连不通时可用镜像（如国内网络）：HF_ENDPOINT=https://hf-mirror.com
+      HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+      # 模型：small/medium/large（自动下载），或本地 safetensors 路径
+      MUSCRIPTOR_MODEL: ${MUSCRIPTOR_MODEL:-large}
+      MUSCRIPTOR_DEVICE: ${MUSCRIPTOR_DEVICE:-auto}
+      INFERENCE_PORT: "8222"
+    volumes:
+      # 模型权重 ~5.5GB，挂卷避免每次重建镜像都重新下载
+      - hf-cache:/data/hf
+      # 本地预下载的权重（scripts/download-weights.ps1 下载到 ./data/models）
+      - ./data/models:/data/models:ro
+    restart: unless-stopped
+
+volumes:
+  hf-cache:
+  backend-data:

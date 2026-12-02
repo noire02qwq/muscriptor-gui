@@ -1,0 +1,31 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+.DS_Store
+
+# 环境变量（真实密钥不入库，模板见 .env.example）
+.env
+
+# 日志
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 模型权重与下载缓存（体积大，不入库，获取方法见 README）
+data/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# 本地大文件：pip 轮子缓存、Linux 预编译后端、演示音频、桌面 exe
+_wheels/
+_backend_linux
+_demo.mp3
+*.exe
